@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر عرض النطاق للشاشات والكابلات | Display Bandwidth & Cable Lab — المبرمج مرتضى</title>
+<meta name="description" content="احسب فعلياً هل يشيل كابل HDMI أو DisplayPort دقتك ومعدل التحديث وعمق الألوان. Calculate real display bandwidth, pixel clock and cable headroom. Programmer Mortada.">
+<style>
+:root{--bg:#070b18;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#f2f5ff;--mut:#a7b2d4;--acc:#38e1ff;--acc2:#8b5cff;--ok:#2ee6a8;--warn:#ffc24d;--bad:#ff5d73;--red:#e8262d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.5;pointer-events:none;z-index:0;animation:float 14s ease-in-out infinite alternate}
+.orb.a{width:420px;height:420px;background:#123a8f;top:-140px;inset-inline-start:-100px}
+.orb.b{width:360px;height:360px;background:#4b1d8f;bottom:-120px;inset-inline-end:-80px;animation-delay:-6s}
+@keyframes float{from{transform:translate(0,0) scale(1)}to{transform:translate(50px,40px) scale(1.12)}}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:18px 16px 90px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:18px 0 8px}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:58px;height:58px;flex:0 0 auto}
+.logo .ring{transform-origin:center;animation:spin 9s linear infinite}
+.logo .pulse{transform-origin:center;animation:pulse 2.2s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+h1{font-size:clamp(22px,4vw,34px);margin:0;line-height:1.25}
+.sub{color:var(--mut);margin:4px 0 0;font-size:14px}
+.credit{color:var(--acc);font-weight:700}
+.btn{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#06101f;border:0;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:800;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(56,225,255,.35)}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.small{padding:7px 11px;font-size:13px;min-height:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:16px 0;backdrop-filter:blur(14px);animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h2{margin:0 0 6px;font-size:19px;display:flex;gap:9px;align-items:center}
+.hint{color:var(--mut);font-size:13.5px;line-height:1.7;margin:0 0 14px}
+.ico{width:24px;height:24px;flex:0 0 auto}
+.ico path,.ico circle,.ico rect{stroke:var(--acc);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ico{transition:transform .25s}.ico:hover,.ico:active{transform:scale(1.25) rotate(-6deg)}
+.ico .anim{stroke-dasharray:5 4;animation:dash 1.6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-18}}
+/* dashboard */
+.dash{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:900px){.dash{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:linear-gradient(160deg,rgba(56,225,255,.13),rgba(139,92,255,.10));border:1px solid var(--line);border-radius:16px;padding:14px;transition:transform .2s}
+.kpi:hover{transform:translateY(-3px)}
+.kpi .lab{color:var(--mut);font-size:12.5px}
+.kpi .val{font-size:clamp(20px,3.4vw,29px);font-weight:900;margin:5px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .unit{color:var(--acc);font-size:13px;font-weight:700}
+.kpi .note{color:var(--mut);font-size:12px}
+.verdict{margin-top:14px;border-radius:14px;padding:13px 15px;font-weight:800;line-height:1.7;border:1px solid var(--line)}
+.verdict.ok{background:rgba(46,230,168,.13);color:#b9ffe6}.verdict.warn{background:rgba(255,194,77,.14);color:#ffe7b3}.verdict.bad{background:rgba(255,93,115,.14);color:#ffd3da}
+/* controls */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+label.f{display:block;font-size:13px;color:var(--mut);font-weight:700}
+label.f input,label.f select{width:100%;margin-top:6px;background:rgba(0,0,0,.35);color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:11px;font-size:16px}
+label.f input:focus,label.f select:focus{outline:2px solid var(--acc);outline-offset:1px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:8px 13px;min-height:44px;cursor:pointer;font-size:13px;font-weight:700;transition:all .18s}
+.chip:hover{border-color:var(--acc);transform:translateY(-2px)}
+.chip.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#06101f}
+input[type=range]{width:100%;accent-color:var(--acc);height:36px}
+/* interface bars */
+.iface{margin:13px 0}
+.iface .top{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;flex-wrap:wrap}
+.iface .name{font-weight:800}
+.bar{height:14px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.tag{font-size:11.5px;font-weight:900;padding:2px 9px;border-radius:99px}
+.tag.ok{background:rgba(46,230,168,.2);color:var(--ok)}.tag.warn{background:rgba(255,194,77,.2);color:var(--warn)}.tag.bad{background:rgba(255,93,115,.2);color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:start;font-variant-numeric:tabular-nums}
+th{color:var(--mut)}
+.scrollx{overflow-x:auto}
+svg.chart{width:100%;height:auto;display:block}
+.log{background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:13px;padding:12px 14px;font-size:13px;max-height:170px;overflow:auto;line-height:1.9;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+footer{color:var(--mut);font-size:13.5px;line-height:2;text-align:center;padding:26px 10px}
+footer a{color:var(--acc);text-decoration:none;font-weight:700}
+.formula{background:rgba(0,0,0,.32);border:1px dashed var(--line);border-radius:13px;padding:12px 14px;font-size:13.5px;line-height:1.9;color:var(--mut);direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:nowrap}
+/* Sabouna */
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:64px;height:64px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:radial-gradient(circle at 32% 28%,#ff7a7a,var(--red) 58%,#8f0d13);cursor:pointer;z-index:50;box-shadow:0 12px 32px rgba(232,38,45,.45);transition:transform .2s}
+#sabBtn:hover{transform:scale(1.08)}
+#sabBtn .eye{position:absolute;top:20px;width:13px;height:17px;background:#fff;border-radius:50%}
+#sabBtn .eye.l{left:15px}#sabBtn .eye.r{right:15px}
+#sabBtn .pupil{position:absolute;top:5px;left:3.5px;width:6px;height:7px;background:#111;border-radius:50%;transition:transform .08s}
+#sabPanel{position:fixed;bottom:96px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 130px));display:flex;flex-direction:column;background:#0d1428;border:1px solid var(--line);border-radius:20px;z-index:51;box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden;animation:rise .3s ease both}
+#sabPanel[hidden]{display:none}
+.sabHead{padding:14px 16px;background:linear-gradient(135deg,rgba(232,38,45,.35),rgba(139,92,255,.25));font-weight:900}
+#sabMsgs{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.7}
+.msg{padding:9px 12px;border-radius:14px;max-width:88%}
+.msg.bot{background:var(--card2);align-self:flex-start}.msg.me{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#06101f;align-self:flex-end;font-weight:600}
+.msg.typing{opacity:.75;animation:pulse 1.2s infinite}
+#sabChips{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 10px}
+.sabFoot{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.sabFoot input{flex:1;min-width:0;font-size:16px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:11px;color:var(--txt);padding:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tag.bad{color:#ff8fa0}
+.iface.sel .name{color:var(--acc)}
+tr.sel td{background:rgba(56,225,255,.10)}
+svg.chart{min-width:560px}
+.chartWrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring" cx="32" cy="32" r="27" fill="none" stroke="#38e1ff" stroke-width="3" stroke-dasharray="14 9"/><rect x="15" y="20" width="34" height="23" rx="3" fill="none" stroke="#8b5cff" stroke-width="3"/><path d="M25 50h14M32 43v7" stroke="#38e1ff" stroke-width="3" stroke-linecap="round"/><circle class="pulse" cx="32" cy="31" r="5" fill="#2ee6a8"/></svg>
+    <div>
+      <h1 data-i18n="title"></h1>
+      <p class="sub"><span data-i18n="subtitle"></span><br><span class="credit" data-i18n="credit"></span></p>
+    </div>
+  </div>
+  <button class="btn ghost" id="langBtn">English</button>
+</header>
+
+<!-- DASHBOARD -->
+<section class="card" aria-label="dashboard">
+  <h2><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path class="anim" d="M3 17l5-6 4 3 6-8"/><path d="M3 21h18"/></svg><span data-i18n="dashH"></span></h2>
+  <p class="hint" data-i18n="dashHint"></p>
+  <div class="dash" id="dash"></div>
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+</section>
+
+<!-- CONTROLS -->
+<section class="card">
+  <h2><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path class="anim" d="M7 21h10M12 17v4"/></svg><span data-i18n="ctrlH"></span></h2>
+  <p class="hint" data-i18n="ctrlHint"></p>
+  <div class="presets" id="presets"></div>
+  <div class="grid">
+    <label class="f"><span data-i18n="width"></span><input id="inW" type="number" min="320" max="15360" step="1" value="3840"></label>
+    <label class="f"><span data-i18n="height"></span><input id="inH" type="number" min="240" max="8640" step="1" value="2160"></label>
+    <label class="f"><span data-i18n="refresh"></span><input id="inHz" type="number" min="24" max="1000" step="1" value="120"></label>
+    <label class="f"><span data-i18n="depth"></span>
+      <select id="inDepth"><option value="8">8-bit</option><option value="10" selected>10-bit (HDR)</option><option value="12">12-bit</option></select></label>
+    <label class="f"><span data-i18n="chroma"></span>
+      <select id="inChroma"><option value="3" selected>RGB / 4:4:4</option><option value="2">YCbCr 4:2:2</option><option value="1.5">YCbCr 4:2:0</option></select></label>
+    <label class="f"><span data-i18n="blanking"></span>
+      <select id="inBlank">
+        <option value="1" data-i18n="blank0"></option>
+        <option value="1.06" selected data-i18n="blank1"></option>
+        <option value="1.11" data-i18n="blank2"></option>
+        <option value="1.19" data-i18n="blank3"></option>
+      </select></label>
+    <label class="f"><span data-i18n="dsc"></span>
+      <select id="inDsc"><option value="1" data-i18n="dscOff"></option><option value="2">DSC 2:1</option><option value="2.5">DSC 2.5:1</option><option value="3">DSC 3:1</option></select></label>
+    <label class="f"><span data-i18n="iface"></span><select id="inIface"></select></label>
+    <label class="f"><span data-i18n="hzSlider"></span> <b id="hzLab">120 Hz</b><input id="inHzRange" type="range" min="30" max="540" step="1" value="120"></label>
+  </div>
+  <p class="hint" style="margin-top:14px" data-i18n="blankNote"></p>
+  <div class="formula" id="formula"></div>
+</section>
+
+<!-- INTERFACES -->
+<section class="card">
+  <h2><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path class="anim" d="M4 12h16M4 12l4-4M4 12l4 4M20 12l-4-4M20 12l-4 4"/></svg><span data-i18n="ifaceH"></span></h2>
+  <p class="hint" data-i18n="ifaceHint"></p>
+  <div id="ifaces"></div>
+  <div class="scrollx"><table id="ifaceTable"></table></div>
+</section>
+
+<!-- CHART -->
+<section class="card">
+  <h2><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path class="anim" d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg><span data-i18n="chartH"></span></h2>
+  <p class="hint" data-i18n="chartHint"></p>
+  <div class="chartWrap"><div id="chart"></div></div>
+</section>
+
+<!-- SCENARIOS + EXPORT -->
+<section class="card">
+  <h2><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path class="anim" d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h8V4M8 20v-7h8v7"/></svg><span data-i18n="scenH"></span></h2>
+  <p class="hint" data-i18n="scenHint"></p>
+  <div class="row">
+    <button class="btn" id="saveBtn" data-i18n="saveScen"></button>
+    <button class="btn ghost" id="expJson" data-i18n="expJson"></button>
+    <button class="btn ghost" id="expCsv" data-i18n="expCsv"></button>
+    <button class="btn ghost" id="copyBtn" data-i18n="copyRep"></button>
+  </div>
+  <div class="scrollx" style="margin-top:14px"><table id="scenTable"></table></div>
+  <h2 style="margin-top:20px;font-size:16px" data-i18n="logH"></h2>
+  <div class="log" id="log"></div>
+</section>
+
+<footer>
+  <div data-i18n="footCredit"></div>
+  <div><span data-i18n="contact"></span>:
+    <a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a> ·
+    <a href="tel:+17633422732">+17633422732</a> ·
+    <a href="tel:+447576061496">+447576061496</a>
+  </div>
+</footer>
+</div>
+
+<button id="sabBtn" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
+<div id="sabPanel" hidden role="dialog" aria-label="Sabouna AI">
+  <div class="sabHead">🔴 <span data-i18n="sabName"></span></div>
+  <div id="sabMsgs" aria-live="polite"></div>
+  <div id="sabChips"></div>
+  <div class="sabFoot"><input id="sabInput" aria-label="Sabouna AI" data-i18n-ph="askPh"><button class="btn small" id="sabSend" data-i18n="send"></button></div>
+</div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let lang="ar";try{const _l=localStorage.getItem("dbcl-lang");if(_l==="ar"||_l==="en")lang=_l}catch(e){}
+
+/* Real interface capacities: line rate and usable data rate after encoding overhead.
+   HDMI TMDS 8b/10b, HDMI FRL 16b/18b, DP HBR 8b/10b, DP UHBR 128b/132b. */
+const IFACES=[
+ {id:"hdmi14", name:"HDMI 1.4", line:10.2, usable:8.16, enc:"8b/10b", dsc:false, c420:false, tmds:true},
+ {id:"hdmi20", name:"HDMI 2.0", line:18, usable:14.4, enc:"8b/10b", dsc:false, c420:true, tmds:true},
+ {id:"dp12", name:"DisplayPort 1.2 (HBR2)", line:21.6, usable:17.28, enc:"8b/10b", dsc:false, c420:true},
+ {id:"dp14", name:"DisplayPort 1.4 (HBR3)", line:32.4, usable:25.92, enc:"8b/10b", dsc:true, c420:true},
+ {id:"hdmi21-40", name:"HDMI 2.1 (40 Gbps FRL)", line:40, usable:35.56, enc:"16b/18b", dsc:true, c420:true},
+ {id:"uhbr10", name:"DisplayPort 2.1 UHBR10", line:40, usable:38.69, enc:"128b/132b+FEC", dsc:true, c420:true},
+ {id:"hdmi21", name:"HDMI 2.1 (48 Gbps FRL)", line:48, usable:42.67, enc:"16b/18b", dsc:true, c420:true},
+ {id:"uhbr135", name:"DisplayPort 2.1 UHBR13.5", line:54, usable:52.22, enc:"128b/132b+FEC", dsc:true, c420:true},
+ {id:"uhbr20", name:"DisplayPort 2.1 UHBR20", line:80, usable:77.37, enc:"128b/132b+FEC", dsc:true, c420:true}
+];
+const PRESETS=[
+ {ar:"1080p ‏240Hz ألعاب",en:"1080p 240Hz gaming",w:1920,h:1080,hz:240},
+ {ar:"1440p ‏165Hz",en:"1440p 165Hz",w:2560,h:1440,hz:165},
+ {ar:"4K ‏120Hz HDR",en:"4K 120Hz HDR",w:3840,h:2160,hz:120},
+ {ar:"4K ‏240Hz",en:"4K 240Hz",w:3840,h:2160,hz:240},
+ {ar:"ألترا وايد 3440×1440 ‏175Hz",en:"Ultrawide 3440×1440 175Hz",w:3440,h:1440,hz:175},
+ {ar:"سوبر ألترا وايد 5120×1440 ‏240Hz",en:"Super-ultrawide 5120×1440 240Hz",w:5120,h:1440,hz:240},
+ {ar:"5K ‏60Hz",en:"5K 60Hz",w:5120,h:2880,hz:60},
+ {ar:"8K ‏60Hz",en:"8K 60Hz",w:7680,h:4320,hz:60}
+];
+const T={
+ar:{title:"مختبر عرض النطاق للشاشات والكابلات",subtitle:"هل يشيل كابلك دقتك ومعدل تحديثك فعلاً؟ حساب حقيقي كامل في متصفحك.",credit:"المبرمج مرتضى / Programmer Mortada",
+dashH:"لوحة التحكم الحية",dashHint:"كل مؤشر محسوب لحظياً من إعداداتك الحقيقية بالأسفل — غيّر أي قيمة وتتحدث اللوحة والرسوم فوراً.",
+kRate:"عرض النطاق المطلوب",kClock:"تردد البكسل",kPix:"بكسلات بالثانية",kBpp:"بت لكل بكسل فعّال",kUtil:"استغلال الواجهة المختارة",kMaxHz:"أقصى تحديث على واجهتك",kFrame:"حجم الإطار غير المضغوط",kTime:"زمن الإطار",
+ctrlH:"إعدادات الشاشة",ctrlHint:"اختر إعداداً جاهزاً أو أدخل أرقام شاشتك الحقيقية من مواصفاتها.",
+width:"العرض (بكسل)",height:"الارتفاع (بكسل)",refresh:"معدل التحديث (Hz)",depth:"عمق الألوان",chroma:"أخذ عينات اللون (Chroma)",blanking:"فترات الإطفاء (Blanking)",dsc:"ضغط DSC",iface:"الواجهة / الكابل المختار",hzSlider:"منزلق التحديث",
+blank0:"نشط فقط — حد نظري أدنى",blank1:"CVT-RB2 — تقدير ×1.06",blank2:"CVT-RB — تقدير ×1.11",blank3:"CTA/CEA — تقدير ×1.19",dscOff:"بدون DSC",
+blankNote:"ملاحظة صادقة: فترات الإطفاء الحقيقية تعتمد على توقيت شاشتك بالضبط (EDID)، لذلك نستخدم عوامل تقدير معلنة للتخطيط. «نشط فقط» هو الحد الأدنى النظري الذي لا يمكن النزول عنه أبداً.",
+ifaceH:"كل الواجهات وجهاً لوجه",ifaceHint:"السعة القابلة للاستخدام بعد خصم ترميز الخط الحقيقي (8b/10b أو 16b/18b أو 128b/132b) — ليست رقم التسويق على العلبة.",
+chartH:"الحساسية: التحديث مقابل عرض النطاق",chartHint:"الخط الأزرق حاجتك عند كل معدل تحديث، والخط المتقطع سعة واجهتك المختارة. نقطة التقاطع هي أقصى تحديث ممكن.",
+scenH:"سيناريوهات محفوظة وتصدير",scenHint:"احفظ إعدادك الحالي للمقارنة (يبقى على جهازك)، أو صدّر تقريراً حقيقياً JSON/CSV.",
+saveScen:"حفظ السيناريو الحالي",expJson:"تصدير JSON",expCsv:"تصدير CSV",copyRep:"نسخ التقرير",logH:"سجل الأحداث",
+footCredit:"صُنع بواسطة المبرمج مرتضى / Programmer Mortada — حسابك محلي على جهازك؛ أسئلة صابونة العامة فقط تُرسل لخادم صابونة.",contact:"تواصل",
+fits:"يشيله",tight:"على الحافة",noFit:"لا يشيله",headroom:"هامش",maxHz:"أقصى Hz بهذه الدقة",usable:"قابل للاستخدام",line:"معدل الخط",enc:"الترميز",status:"الحكم",
+vOk:(n,u,h)=>`✅ ${n} يشيل إعدادك بهامش ${h} Gbps (استغلال ${u}%).`,vWarn:(n,u)=>`⚠️ ${n} يشيل إعدادك لكن على الحافة (استغلال ${u}%) — أي توقيت إطفاء أكبر من التقدير قد يكسره. فعّل DSC أو اخفض عمق الألوان للأمان.`,vBad:(n,u,alt)=>`❌ ${n} لا يشيل إعدادك (يحتاج ${u}% من سعته). ${alt}`,
+vAlt:n=>`أصغر واجهة سعةً تشيله: ${n}.`,vAltNone:"لا واجهة في القائمة تشيله حتى مع DSC — اخفض التحديث أو الدقة أو عمق الألوان.",vAltNoneNoDsc:"لا واجهة في القائمة تشيله بدون DSC — فعّل DSC (على واجهة تدعمه) أو اخفض التحديث/عمق الألوان.",ifaceCol:"الواجهة",noDsc:"DSC غير مدعوم هنا",no420:"4:2:0 غير مدعوم هنا",copyFail:"تعذّر النسخ التلقائي — انسخ التقرير يدوياً من السجل بالأسفل",edgeNote:" (على الحافة)",
+scenCols:["السيناريو","الدقة","Hz","المطلوب Gbps","الواجهة","الحكم",""],
+del:"حذف",saved:"حُفظ السيناريو",deleted:"حُذف السيناريو",exported:"صُدّر الملف",copied:"نُسخ التقرير إلى الحافظة",changed:"تغيّر الإعداد",
+sabName:"صابونة AI",send:"إرسال",askPh:"اسأل صابونة عن المشروع أو نتيجتك…",
+chips:["ما هذا المشروع؟","هل كابلي يكفي؟","ما هو DSC؟","ما الفرق بين 4:4:4 و4:2:0؟","كيف أستخدم المشروع؟"]},
+en:{title:"Display Bandwidth & Cable Lab",subtitle:"Can your cable really carry your resolution and refresh rate? Full real calculation in your browser.",credit:"Programmer Mortada / المبرمج مرتضى",
+dashH:"Live dashboard",dashHint:"Every indicator is computed instantly from your real settings below — change anything and the dashboard and charts update at once.",
+kRate:"Required bandwidth",kClock:"Pixel clock",kPix:"Pixels per second",kBpp:"Effective bits per pixel",kUtil:"Selected interface load",kMaxHz:"Max refresh on your interface",kFrame:"Uncompressed frame size",kTime:"Frame time",
+ctrlH:"Display settings",ctrlHint:"Pick a preset or enter your monitor's real numbers from its spec sheet.",
+width:"Width (px)",height:"Height (px)",refresh:"Refresh rate (Hz)",depth:"Color depth",chroma:"Chroma subsampling",blanking:"Blanking interval",dsc:"DSC compression",iface:"Selected interface / cable",hzSlider:"Refresh slider",
+blank0:"Active only — theoretical minimum",blank1:"CVT-RB2 — est. ×1.06",blank2:"CVT-RB — est. ×1.11",blank3:"CTA/CEA — est. ×1.19",dscOff:"No DSC",
+blankNote:"Honest note: real blanking depends on your monitor's exact timing (EDID), so we use declared planning factors. “Active only” is the theoretical floor you can never go below.",
+ifaceH:"All interfaces head-to-head",ifaceHint:"Usable capacity after real line-encoding overhead (8b/10b, 16b/18b or 128b/132b) — not the marketing number on the box.",
+chartH:"Sensitivity: refresh vs bandwidth",chartHint:"The blue line is your need at each refresh rate; the dashed line is your selected interface's capacity. Where they cross is your maximum refresh.",
+scenH:"Saved scenarios & export",scenHint:"Save the current setup for comparison (stays on your device), or export a real JSON/CSV report.",
+saveScen:"Save current scenario",expJson:"Export JSON",expCsv:"Export CSV",copyRep:"Copy report",logH:"Event log",
+footCredit:"Built by Programmer Mortada / المبرمج مرتضى — calculation is local on your device; only general Sabouna questions go to the Sabouna server.",contact:"Contact",
+fits:"Fits",tight:"On the edge",noFit:"Doesn't fit",headroom:"headroom",maxHz:"Max Hz at this res",usable:"Usable",line:"Line rate",enc:"Encoding",status:"Verdict",
+vOk:(n,u,h)=>`✅ ${n} carries your setup with ${h} Gbps headroom (${u}% load).`,vWarn:(n,u)=>`⚠️ ${n} carries your setup but on the edge (${u}% load) — a larger real blanking than estimated could break it. Enable DSC or lower color depth for safety.`,vBad:(n,u,alt)=>`❌ ${n} cannot carry your setup (needs ${u}% of its capacity). ${alt}`,
+vAlt:n=>`Smallest-capacity interface that fits: ${n}.`,vAltNone:"No listed interface fits even with DSC — lower refresh, resolution or color depth.",vAltNoneNoDsc:"No listed interface fits without DSC — enable DSC (on an interface that supports it) or lower refresh/color depth.",ifaceCol:"Interface",noDsc:"DSC not supported here",no420:"4:2:0 not supported here",copyFail:"Automatic copy failed — copy the report manually from the log below",edgeNote:" (on the edge)",
+scenCols:["Scenario","Resolution","Hz","Need Gbps","Interface","Verdict",""],
+del:"Delete",saved:"Scenario saved",deleted:"Scenario deleted",exported:"File exported",copied:"Report copied to clipboard",changed:"Settings changed",
+sabName:"Sabouna AI",send:"Send",askPh:"Ask Sabouna about the project or your result…",
+chips:["What is this project?","Is my cable enough?","What is DSC?","4:4:4 vs 4:2:0?","How do I use this?"]}
+};
+const fmt=(n,d=2)=>Number(n).toLocaleString(lang==="ar"?"ar-EG-u-nu-latn":"en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt0=n=>Number(Math.round(n)).toLocaleString(lang==="ar"?"ar-EG-u-nu-latn":"en-US");
+const fmtRes=n=>String(Math.round(n));
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let logLines=[];
+function log(msg){const t=new Date().toLocaleTimeString(lang==="ar"?"ar-EG-u-nu-latn":"en-US");logLines.unshift(`[${t}] ${msg}`);logLines=logLines.slice(0,30);$("#log").innerHTML=logLines.map(x=>`<div>${x}</div>`).join("")}
+
+function readInputs(){
+  const clamp=(v,a,b,d)=>{v=parseFloat(v);return isFinite(v)?Math.min(b,Math.max(a,v)):d};
+  return{
+    w:Math.round(clamp($("#inW").value,320,15360,1920)),
+    h:Math.round(clamp($("#inH").value,240,8640,1080)),
+    hz:clamp($("#inHz").value,24,1000,60),
+    depth:parseFloat($("#inDepth").value),
+    chroma:parseFloat($("#inChroma").value),
+    blank:parseFloat($("#inBlank").value),
+    dsc:parseFloat($("#inDsc").value),
+    iface:IFACES.find(i=>i.id===$("#inIface").value)||IFACES[6]
+  };
+}
+function effBpp(s,i){
+  let b=(s.chroma===2&&i.tmds)?24:s.depth*s.chroma; /* HDMI TMDS sends 4:2:2 in a 12-bit container = 24bpp */
+  if(s.dsc>1&&i.dsc){const floor=s.chroma===3?8:(s.chroma===2?7:6);b=Math.max(b/s.dsc,floor)}
+  return b;
+}
+function calc(s){
+  const pixPerSec=s.w*s.h*s.hz;
+  const pixelClockMHz=pixPerSec*s.blank/1e6;
+  const frameMiB=s.w*s.h*(s.depth*3/8)/1048576;
+  const frameMs=1000/s.hz;
+  const perIface=IFACES.map(i=>{
+    const bpp=effBpp(s,i);
+    const rate=pixPerSec*s.blank*bpp/1e9;
+    const util=rate/i.usable*100;
+    const maxHz=Math.floor(i.usable*1e9/(s.w*s.h*s.blank*bpp));
+    const unsupported=(s.dsc>1&&!i.dsc)?"dsc":((s.chroma===1.5&&!i.c420)?"420":null);
+    return{...i,bpp,rate,util,headroom:i.usable-rate,maxHz,unsupported,
+      status:unsupported?"bad":(util>100?"bad":(util>90?"warn":"ok"))};
+  });
+  const sel=perIface.find(i=>i.id===s.iface.id);
+  const cheapestFit=perIface.find(i=>i.status!=="bad")||null;
+  return{bppRaw:s.depth*s.chroma,bpp:sel.bpp,pixPerSec,pixelClockMHz,rateGbps:sel.rate,frameMiB,frameMs,perIface,sel,cheapestFit};
+}
+let cur=null,curS=null;
+function render(){
+  const s=readInputs();curS=s;const c=calc(s);cur=c;const t=T[lang];
+  $("#hzLab").textContent=fmt0(s.hz)+" Hz";
+  const kpis=[
+    [t.kRate,fmt(c.rateGbps),"Gbps",`${fmtRes(s.w)}×${fmtRes(s.h)} @ ${fmt0(s.hz)}Hz`],
+    [t.kClock,fmt(c.pixelClockMHz,1),"MHz",""],
+    [t.kPix,fmt(c.pixPerSec/1e6,1),"MP/s",""],
+    [t.kBpp,fmt(c.bpp,1),"bpp",s.dsc>1?`DSC ${s.dsc}:1`:""],
+    [t.kUtil,fmt(c.sel.util,1),"%",s.iface.name],
+    [t.kMaxHz,fmt0(c.sel.maxHz),"Hz",s.iface.name],
+    [t.kFrame,fmt(c.frameMiB,1),"MiB",`${s.depth}-bit RGB`],
+    [t.kTime,fmt(c.frameMs,2),"ms",""]
+  ];
+  $("#dash").innerHTML=kpis.map(k=>`<div class="kpi"><div class="lab">${k[0]}</div><div class="val">${k[1]} <span class="unit">${k[2]}</span></div><div class="note">${k[3]}</div></div>`).join("");
+  const v=$("#verdict");v.className="verdict "+c.sel.status;
+  if(c.sel.unsupported){v.textContent=(lang==="ar"?"❌ ":"❌ ")+s.iface.name+" — "+(c.sel.unsupported==="dsc"?t.noDsc:t.no420)+(lang==="ar"?"، فالحساب أعلاه بدون هذا التخفيض. اختر واجهة تدعمه (HDMI 2.1 / DP 1.4 فأحدث لـDSC).":", so the figures above are without that reduction. Pick an interface that supports it (HDMI 2.1 / DP 1.4+ for DSC).")}
+  else v.textContent=c.sel.status==="ok"?t.vOk(s.iface.name,fmt(c.sel.util,1),fmt(c.sel.headroom))
+    :c.sel.status==="warn"?t.vWarn(s.iface.name,fmt(c.sel.util,1))
+    :t.vBad(s.iface.name,fmt(c.sel.util,1),c.cheapestFit?t.vAlt(c.cheapestFit.name)+(c.cheapestFit.status==="warn"?t.edgeNote:""):(s.dsc>1?t.vAltNone:t.vAltNoneNoDsc));
+  $("#formula").textContent=(lang==="ar"?"المطلوب":"rate")+" = "+s.w+" × "+s.h+" × "+s.hz+"Hz × "+(lang==="ar"?"إطفاء":"blanking")+" "+s.blank+" × "+fmt(c.bpp,2)+" bpp ÷ 10⁹ = "+fmt(c.rateGbps)+" Gbps   |   bpp = "+s.depth+"-bit × "+s.chroma+(s.dsc>1&&s.iface.dsc?" ÷ DSC "+s.dsc:"")+" = "+fmt(c.bpp,2);
+  /* interface bars */
+  const prevW=window._prevW||{};
+  $("#ifaces").innerHTML=c.perIface.map(i=>{
+    const col=i.status==="ok"?"var(--ok)":i.status==="warn"?"var(--warn)":"var(--bad)";
+    const lab=i.unsupported?(i.unsupported==="dsc"?t.noDsc:t.no420):(i.status==="ok"?t.fits:i.status==="warn"?t.tight:t.noFit);
+    return `<div class="iface${i.id===s.iface.id?" sel":""}"><div class="top"><span class="name">${i.id===s.iface.id?"▸ ":""}${i.name}</span>
+      <span>${fmt(i.util,1)}% · ${t.headroom} ${fmt(i.headroom)} Gbps <span class="tag ${i.status}">${lab}</span></span></div>
+      <div class="bar"><i data-w="${Math.min(100,i.util)}" style="width:${prevW[i.id]??Math.min(100,i.util)}%;background:${col}"></i></div></div>`;
+  }).join("");
+  requestAnimationFrame(()=>{$$("#ifaces .bar i").forEach(el=>el.style.width=el.dataset.w+"%")});
+  window._prevW=Object.fromEntries(c.perIface.map(i=>[i.id,Math.min(100,i.util)]));
+  $("#ifaceTable").innerHTML=`<tr><th>${t.ifaceCol}</th><th>${t.line}</th><th>${t.enc}</th><th>${t.usable}</th><th>${t.maxHz}</th><th>${t.status}</th></tr>`+
+    c.perIface.map(i=>`<tr class="${i.id===s.iface.id?"sel":""}"><td><b>${i.id===s.iface.id?"▸ ":""}${i.name}</b></td><td>${fmt(i.line,1)} Gbps</td><td>${i.enc}</td><td>${fmt(i.usable)} Gbps</td><td>${fmt0(i.maxHz)} Hz</td><td><span class="tag ${i.status}">${i.status==="ok"?t.fits:i.status==="warn"?t.tight:t.noFit}</span></td></tr>`).join("");
+  drawChart(s,c);renderScenarios();
+  /* preset highlight */
+  $$("#presets .chip").forEach((b,idx)=>{const p=PRESETS[idx];{const on=p.w===s.w&&p.h===s.h&&p.hz===s.hz;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))}});
+}
+function drawChart(s,c){
+  const W=900,H=300,pad=52;
+  const maxHz=Math.max(540,Math.ceil(s.hz),Math.min(c.sel.maxHz,1000));
+  const rateAt=hz=>s.w*s.h*hz*s.blank*c.bpp/1e9;
+  const maxY=Math.max(rateAt(maxHz),s.iface.usable,c.rateGbps)*1.12;
+  const X=hz=>pad+(hz/maxHz)*(W-pad-16), Y=v=>H-38-(v/maxY)*(H-70);
+  let pts="";for(let hz=0;hz<=maxHz;hz+=Math.max(5,Math.round(maxHz/60)))pts+=`${X(hz).toFixed(1)},${Y(rateAt(hz)).toFixed(1)} `;
+  pts+=`${X(maxHz).toFixed(1)},${Y(rateAt(maxHz)).toFixed(1)} `;
+  const tickStep=maxHz>720?240:120;let ticks=[];for(let hz=0;hz<=maxHz;hz+=tickStep)ticks.push(hz);if(ticks[ticks.length-1]!==maxHz)ticks.push(maxHz);
+  const halo='paint-order:stroke;stroke:#0b1122;stroke-width:4px';
+  const clampX=x=>Math.max(pad+40,Math.min(W-70,x));
+  const nearCross=Math.abs(s.hz-c.sel.maxHz)<maxHz*0.09;
+  const cross=c.sel.maxHz<=maxHz?`<circle cx="${X(c.sel.maxHz)}" cy="${Y(s.iface.usable)}" r="6" fill="#ffc24d"/>
+    <text x="${clampX(X(c.sel.maxHz))}" y="${Y(s.iface.usable)+(nearCross?26:-14)}" fill="#ffc24d" font-size="15" font-weight="bold" text-anchor="middle" style="${halo}">${fmt0(c.sel.maxHz)} Hz</text>`
+    :`<text x="${W-20}" y="${Y(s.iface.usable)-12}" fill="#ffc24d" font-size="15" font-weight="bold" text-anchor="end" style="${halo}">${lang==="ar"?"أقصى تحديث":"max"} ${fmt0(c.sel.maxHz)} Hz ←</text>`;
+  $("#chart").innerHTML=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.iface.name)}: ${fmt(c.rateGbps)} Gbps, max ${fmt0(c.sel.maxHz)} Hz">
+    ${[0,.25,.5,.75,1].map(f=>`<line x1="${pad}" x2="${W-16}" y1="${Y(maxY*f/1.12)}" y2="${Y(maxY*f/1.12)}" stroke="rgba(255,255,255,.1)"/><text x="${pad-8}" y="${Y(maxY*f/1.12)+4}" fill="#a7b2d4" font-size="13" text-anchor="end">${fmt(maxY*f/1.12,0)}</text>`).join("")}
+    ${ticks.map(hz=>`<text x="${X(hz)}" y="${H-14}" fill="#a7b2d4" font-size="13" text-anchor="middle">${fmt0(hz)} Hz</text>`).join("")}
+    <line x1="${pad}" x2="${W-16}" y1="${Y(s.iface.usable)}" y2="${Y(s.iface.usable)}" stroke="#ffc24d" stroke-width="2" stroke-dasharray="8 6"/>
+    <polyline points="${pts}" fill="none" stroke="#38e1ff" stroke-width="3.5" stroke-linejoin="round"/>
+    <text x="${W-20}" y="${Y(s.iface.usable)+22}" fill="#ffc24d" font-size="14" text-anchor="end" style="${halo}">${s.iface.name}: ${fmt(s.iface.usable)} Gbps</text>
+    <circle cx="${X(s.hz)}" cy="${Y(c.rateGbps)}" r="6" fill="#2ee6a8"/>
+    <text x="${clampX(X(s.hz))}" y="${Math.max(18,Y(c.rateGbps)-14)}" fill="#2ee6a8" font-size="15" font-weight="bold" text-anchor="middle" style="${halo}">${fmt(c.rateGbps)} Gbps</text>
+    ${cross}
+    <text x="${pad}" y="20" fill="#a7b2d4" font-size="14">Gbps</text></svg>`;
+}
+/* scenarios */
+let scenarios=[];try{const _p=JSON.parse(localStorage.getItem("dbcl-scen")||"[]");
+ if(Array.isArray(_p))scenarios=_p.filter(x=>x&&isFinite(x.w)&&isFinite(x.h)&&isFinite(x.hz)&&isFinite(x.rate)&&["ok","warn","bad"].includes(x.status))
+  .map(x=>({name:String(x.name||""),w:+x.w,h:+x.h,hz:+x.hz,rate:+x.rate,iface:String(x.iface||""),status:x.status}))}catch(e){scenarios=[]}
+function saveScen(){try{saveScen()}catch(e){}}
+function renderScenarios(){
+  const t=T[lang];
+  $("#scenTable").innerHTML=`<tr>${t.scenCols.map(c=>`<th>${c}</th>`).join("")}</tr>`+
+   (scenarios.length?scenarios.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${fmtRes(x.w)}×${fmtRes(x.h)}</td><td>${fmt0(x.hz)}</td><td>${fmt(x.rate)}</td><td>${esc(x.iface)}</td><td><span class="tag ${x.status}">${x.status==="ok"?t.fits:x.status==="warn"?t.tight:t.noFit}</span></td><td><button class="btn ghost small" data-del="${i}">${t.del}</button></td></tr>`).join("")
+    :`<tr><td colspan="7" style="color:var(--mut)">—</td></tr>`);
+  $$("[data-del]").forEach(b=>b.onclick=()=>{scenarios.splice(+b.dataset.del,1);saveScen();log(T[lang].deleted);renderScenarios()});
+}
+function reportObj(){const s=curS,c=cur;return{project:"Display Bandwidth & Cable Lab",by:"Programmer Mortada / المبرمج مرتضى",settings:s,result:{requiredGbps:+c.rateGbps.toFixed(3),pixelClockMHz:+c.pixelClockMHz.toFixed(2),effectiveBpp:+c.bpp.toFixed(2),selectedUtilPct:+c.sel.util.toFixed(1),selectedMaxHz:c.sel.maxHz,verdict:c.sel.status},interfaces:c.perIface.map(i=>({name:i.name,lineGbps:i.line,encoding:i.enc,usableGbps:i.usable,utilPct:+i.util.toFixed(1),headroomGbps:+i.headroom.toFixed(2),maxHz:i.maxHz,status:i.status}))}}
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);log(T[lang].exported+": "+name)}
+$("#saveBtn").onclick=()=>{const s=curS,c=cur;scenarios.push({name:`${s.w}×${s.h}@${s.hz}`,w:s.w,h:s.h,hz:s.hz,rate:c.rateGbps,iface:s.iface.name,status:c.sel.status});saveScen();log(T[lang].saved);renderScenarios()};
+$("#expJson").onclick=()=>download("display-bandwidth-report.json",JSON.stringify(reportObj(),null,2),"application/json");
+$("#expCsv").onclick=()=>{const r=reportObj();const rows=[["# Display Bandwidth & Cable Lab — Programmer Mortada"],["# settings",`${curS.w}x${curS.h} @ ${curS.hz}Hz, ${curS.depth}-bit, chroma x${curS.chroma}, blanking x${curS.blank}, DSC ${curS.dsc}:1, selected ${curS.iface.name}, required ${cur.rateGbps.toFixed(2)} Gbps`],["interface","line_gbps","encoding","usable_gbps","util_pct","headroom_gbps","max_hz","status"],...r.interfaces.map(i=>[i.name,i.lineGbps,i.encoding,i.usableGbps,i.utilPct,i.headroomGbps,i.maxHz,i.status])];
+ download("display-bandwidth-report.csv",rows.map(x=>x.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n"),"text/csv")};
+$("#copyBtn").onclick=async()=>{const s=curS,c=cur;const txt=`${s.w}×${s.h} @ ${s.hz}Hz, ${s.depth}-bit, chroma×${s.chroma}, blanking×${s.blank}${s.dsc>1?", DSC "+s.dsc+":1":""} → ${c.rateGbps.toFixed(2)} Gbps | ${s.iface.name} (${s.iface.usable} Gbps usable) = ${c.sel.util.toFixed(1)}% — ${c.sel.status==="ok"?T[lang].fits:c.sel.status==="warn"?T[lang].tight:T[lang].noFit} | Programmer Mortada`;
+ try{await navigator.clipboard.writeText(txt);log(T[lang].copied)}catch(e){log(T[lang].copyFail);log(txt)}};
+
+/* i18n */
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  $$("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(T[lang][k])el.textContent=T[lang][k]});
+  $$("[data-i18n-ph]").forEach(el=>el.placeholder=T[lang][el.dataset.i18nPh]||"");
+  $("#langBtn").textContent=lang==="ar"?"English":"العربية";
+  $("#presets").innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-preset="${i}">${lang==="ar"?p.ar:p.en}</button>`).join("");
+  $$("[data-preset]").forEach(b=>b.onclick=()=>{const p=PRESETS[+b.dataset.preset];$("#inW").value=p.w;$("#inH").value=p.h;$("#inHz").value=p.hz;$("#inHzRange").value=Math.min(540,p.hz);if(/HDR/.test(p.en))$("#inDepth").value="10";log((lang==="ar"?p.ar:p.en));render()});
+  $("#sabChips").innerHTML=T[lang].chips.map(c=>`<button class="chip">${c}</button>`).join("");
+  $$("#sabChips .chip").forEach(b=>b.onclick=()=>askSabouna(b.textContent));
+  render();
+}
+$("#langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("dbcl-lang",lang)}catch(e){};applyLang()};
+$("#inIface").innerHTML=IFACES.map(i=>`<option value="${i.id}"${i.id==="hdmi21"?" selected":""}>${i.name} — ${i.usable} Gbps</option>`).join("");
+["inW","inH","inHz","inDepth","inChroma","inBlank","inDsc","inIface"].forEach(id=>{
+  $("#"+id).addEventListener("input",()=>{if(id==="inHz")$("#inHzRange").value=Math.min(540,Math.max(30,+$("#inHz").value||30));render()});
+  $("#"+id).addEventListener("change",e=>{log(T[lang].changed+": "+e.target.value);render()});
+});
+$("#inHzRange").addEventListener("input",e=>{$("#inHz").value=e.target.value;render()});
+$("#inHzRange").addEventListener("change",e=>log(T[lang].changed+": "+e.target.value+" Hz"));
+
+/* Sabouna eyes follow pointer/touch */
+document.addEventListener("pointerdown",e=>moveEyes(e));
+document.addEventListener("pointermove",e=>moveEyes(e));
+function moveEyes(e){
+  const b=$("#sabBtn").getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+  const dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy)||1,m=3.2;
+  $$("#sabBtn .pupil").forEach(p=>p.style.transform=`translate(${dx/d*m}px,${dy/d*m}px)`);
+}
+/* Sabouna assistant: local knowledge + live data, general questions via Sabouna site */
+let sabHistory=[];
+function sabSay(text,me){const d=document.createElement("div");d.className="msg "+(me?"me":"bot");d.textContent=text;$("#sabMsgs").appendChild(d);$("#sabMsgs").scrollTop=1e9;return d}
+function localAnswer(q){
+  const s=q.toLowerCase(),ar=lang==="ar",c=cur,st=curS;
+  if(/يكفي|كابل|enough|cable|نتيج|result|حالتي|my setup/.test(s)&&c)
+    return ar?`إعدادك الحالي ${st.w}×${st.h} عند ${st.hz}Hz يحتاج ${fmt(c.rateGbps)} Gbps. واجهتك ${st.iface.name} سعتها القابلة للاستخدام ${fmt(st.iface.usable)} Gbps، أي استغلال ${fmt(c.sel.util,1)}% — ${c.sel.status==="ok"?"يشيله بهامش مريح ✅":c.sel.status==="warn"?"على الحافة ⚠️":"لا يشيله ❌"}. أقصى تحديث على هذه الواجهة بهذه الدقة: ${fmt0(c.sel.maxHz)}Hz.`
+             :`Your current setup ${st.w}×${st.h} at ${st.hz}Hz needs ${fmt(c.rateGbps)} Gbps. Your ${st.iface.name} offers ${fmt(st.iface.usable)} Gbps usable — ${fmt(c.sel.util,1)}% load, ${c.sel.status==="ok"?"fits comfortably ✅":c.sel.status==="warn"?"on the edge ⚠️":"does not fit ❌"}. Max refresh on this interface at this resolution: ${fmt0(c.sel.maxHz)}Hz.`;
+  if(/dsc|ضغط|compress/.test(s))
+    return ar?"DSC هو ضغط بصري شبه عديم الفقدان (VESA Display Stream Compression) يقلل عرض النطاق المطلوب بنسبة 2:1 إلى 3:1 تقريباً، وهو ما يسمح مثلاً بـ4K ‏240Hz على HDMI 2.1. جرّبه من قائمة DSC وسترى المطلوب ينخفض فوراً في لوحة التحكم."
+             :"DSC (VESA Display Stream Compression) is visually lossless compression that cuts required bandwidth roughly 2:1 to 3:1 — it is what enables e.g. 4K 240Hz over HDMI 2.1. Try it in the DSC menu and watch the dashboard drop instantly.";
+  if(/4:4:4|4:2:0|4:2:2|chroma|لون|color/.test(s))
+    return ar?"4:4:4 (RGB) يرسل لون كل بكسل كاملاً: 3× عمق الألوان بت لكل بكسل. ‏4:2:2 يشارك اللون بين بكسلين أفقياً (2×)، و4:2:0 يشاركه بين أربعة (1.5×) فيوفر عرض نطاق كبيراً لكن نصوص الحاسوب تصبح أقل حدة — لذلك يُستخدم غالباً في التلفزيون والأفلام لا في شاشات العمل."
+             :"4:4:4 (RGB) sends full color per pixel: 3× color depth bits per pixel. 4:2:2 shares chroma across two pixels horizontally (2×), and 4:2:0 across four (1.5×), saving big bandwidth but softening PC text — hence mostly used for TV/movies, not work monitors.";
+  if(/hdmi|displayport|فرق|difference|أفضل|better/.test(s))
+    return ar?"بأرقام هذا المشروع: HDMI 2.1 الكامل 48Gbps يعطي 42.67 قابلة للاستخدام بعد ترميز 16b/18b، وDisplayPort 1.4 يعطي 25.92، بينما DP 2.1 UHBR20 يصل 77.37 Gbps. الرقم على العلبة هو معدل الخط، والمفيد فعلياً هو القابل للاستخدام — قارنها كلها في جدول الواجهات."
+             :"In this project's numbers: full HDMI 2.1 (48 Gbps) gives 42.67 usable after 16b/18b encoding, DisplayPort 1.4 gives 25.92, and DP 2.1 UHBR20 reaches 77.37 Gbps. The box number is line rate; usable capacity is what matters — compare them all in the interface table.";
+  if(/كيف أستخدم|كيف استخدم|طريقة الاستخدام|how do i use|how to use|استخدام المشروع/.test(s))
+    return ar?"طريقة الاستخدام: 1) اختر إعداداً جاهزاً أو أدخل دقة شاشتك وتحديثها. 2) اختر عمق الألوان وChroma وكابلك. 3) اقرأ الحكم في لوحة التحكم وقارن كل الواجهات بالأسفل. 4) احفظ سيناريوهات أو صدّر تقرير JSON/CSV."
+             :"How to use: 1) Pick a preset or enter your monitor's resolution and refresh. 2) Choose color depth, chroma and your cable. 3) Read the verdict on the dashboard and compare all interfaces below. 4) Save scenarios or export a JSON/CSV report.";
+  if(/لوحة|مؤشر|dashboard|metric|blanking|إطفاء/.test(s))
+    return ar?"لوحة التحكم: المطلوب Gbps هو حاجتك الحقيقية، تردد البكسل سرعة إرسال البكسلات، الاستغلال نسبة حاجتك من سعة واجهتك، وأقصى Hz هو سقف واجهتك بهذه الدقة. فترات الإطفاء (Blanking) زمن إضافي بين الأسطر والإطارات يرفع الحاجة فوق البكسلات النشطة وحدها."
+             :"Dashboard: required Gbps is your real need, pixel clock is how fast pixels are sent, load is your need as a share of interface capacity, and max Hz is your interface ceiling at this resolution. Blanking is extra time between lines/frames that raises need above active pixels alone.";
+  if(/ما هذا المشروع|ما هذا|what is this|who made|من صنع|من صانع|المبرمج مرتضى|programmer mortada|من أنت|who are you/.test(s))
+    return ar?"أنا صابونة AI 🔴 مساعد هذا المشروع الذي صنعه المبرمج مرتضى. المشروع يحسب عرض نطاق الشاشة الحقيقي: هل يشيل كابل HDMI أو DisplayPort دقتك ومعدل تحديثك وعمق ألوانك، مع سعة كل واجهة بعد ترميز الخط — مثل أدوات Blur Busters الأمريكية، بالعربي."
+             :"I am Sabouna AI 🔴, assistant of this project built by Programmer Mortada. It calculates real display bandwidth: whether an HDMI or DisplayPort cable can carry your resolution, refresh rate and color depth, using each interface's usable capacity after line encoding — like the US Blur Busters tools, in Arabic and English.";
+  return null;
+}
+async function askSabouna(q){
+  q=(q||"").trim();if(!q)return;$("#sabInput").value="";sabSay(q,true);
+  const local=localAnswer(q);
+  if(local){sabSay(local);sabHistory.push({role:"user",content:q},{role:"assistant",content:local});sabHistory=sabHistory.slice(-20);return}
+  const typing=sabSay(lang==="ar"?"صابونة تفكّر…":"Sabouna is thinking…");typing.classList.add("typing");
+  try{
+    const _ctl=new AbortController();const _to=setTimeout(()=>_ctl.abort(),15000);
+    const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{signal:_ctl.signal,
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({message:q,project:"display-bandwidth-cable-lab",lang,history:sabHistory.slice(-10)})});
+    clearTimeout(_to);const data=await res.json().catch(()=>({}));typing.remove();
+    if(res.ok&&data.reply){sabSay(data.reply);sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply})}
+    else sabSay(data.error||(lang==="ar"?"عذراً، خدمة صابونة العامة غير متاحة الآن. أسئلة المشروع ونتيجتك أجيب عنها محلياً فوراً.":"Sorry, Sabouna's general service is unavailable right now. Project and result questions I answer locally instantly."));
+  }catch(e){typing.remove();sabSay(lang==="ar"?"عذراً، تعذّر الاتصال بخدمة صابونة العامة الآن. أسئلة المشروع ونتيجتك أجيب عنها محلياً فوراً.":"Sorry, I could not reach Sabouna's general service right now. Project and result questions I answer locally instantly.")}
+  sabHistory=sabHistory.slice(-20);
+}
+$("#sabBtn").onclick=()=>{const p=$("#sabPanel");p.hidden=!p.hidden;$("#sabBtn").setAttribute("aria-expanded",String(!p.hidden));
+  if(!p.hidden)$("#sabInput").focus();
+  if(!p.hidden&&!$("#sabMsgs").children.length)sabSay(lang==="ar"?"أهلاً! أنا صابونة AI 🔴 اسألني عن المشروع، أو هل كابلك يكفي، أو عن DSC وChroma.":"Hi! I am Sabouna AI 🔴 Ask me about the project, whether your cable is enough, or about DSC and chroma.")};
+$("#sabSend").onclick=()=>askSabouna($("#sabInput").value);
+$("#sabInput").addEventListener("keydown",e=>{if(e.key==="Enter")askSabouna(e.target.value)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sabPanel").hidden){$("#sabPanel").hidden=true;$("#sabBtn").setAttribute("aria-expanded","false");$("#sabBtn").focus()}});
+
+applyLang();
+log(lang==="ar"?"بدأ المشروع: 4K ‏120Hz ‏10-bit على HDMI 2.1":"Started: 4K 120Hz 10-bit on HDMI 2.1");
+</script>
+</body>
+</html>
