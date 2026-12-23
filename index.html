@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مختبر عرض النطاق للشاشات والكابلات | Display Bandwidth & Cable Lab — المبرمج مرتضى</title>
-<meta name="description" content="احسب فعلياً هل يشيل كابل HDMI أو DisplayPort دقتك ومعدل التحديث وعمق الألوان. Calculate real display bandwidth, pixel clock and cable headroom. Programmer Mortada.">
+<title>مختبر عرض النطاق للشاشات والكابلات | Display Bandwidth & Cable Lab — المطور مرتضى</title>
+<meta name="description" content="احسب فعلياً هل يشيل كابل HDMI أو DisplayPort دقتك ومعدل التحديث وعمق الألوان. Calculate real display bandwidth, pixel clock and cable headroom. Developer Mortada.">
 <style>
 :root{--bg:#070b18;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#f2f5ff;--mut:#a7b2d4;--acc:#38e1ff;--acc2:#8b5cff;--ok:#2ee6a8;--warn:#ffc24d;--bad:#ff5d73;--red:#e8262d}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -231,7 +231,7 @@ const PRESETS=[
  {ar:"8K ‏60Hz",en:"8K 60Hz",w:7680,h:4320,hz:60}
 ];
 const T={
-ar:{title:"مختبر عرض النطاق للشاشات والكابلات",subtitle:"هل يشيل كابلك دقتك ومعدل تحديثك فعلاً؟ حساب حقيقي كامل في متصفحك.",credit:"المبرمج مرتضى / Programmer Mortada",
+ar:{title:"مختبر عرض النطاق للشاشات والكابلات",subtitle:"هل يشيل كابلك دقتك ومعدل تحديثك فعلاً؟ حساب حقيقي كامل في متصفحك.",credit:"المطور مرتضى / Developer Mortada",
 dashH:"لوحة التحكم الحية",dashHint:"كل مؤشر محسوب لحظياً من إعداداتك الحقيقية بالأسفل — غيّر أي قيمة وتتحدث اللوحة والرسوم فوراً.",
 kRate:"عرض النطاق المطلوب",kClock:"تردد البكسل",kPix:"بكسلات بالثانية",kBpp:"بت لكل بكسل فعّال",kUtil:"استغلال الواجهة المختارة",kMaxHz:"أقصى تحديث على واجهتك",kFrame:"حجم الإطار غير المضغوط",kTime:"زمن الإطار",
 ctrlH:"إعدادات الشاشة",ctrlHint:"اختر إعداداً جاهزاً أو أدخل أرقام شاشتك الحقيقية من مواصفاتها.",
@@ -242,7 +242,7 @@ ifaceH:"كل الواجهات وجهاً لوجه",ifaceHint:"السعة الق�
 chartH:"الحساسية: التحديث مقابل عرض النطاق",chartHint:"الخط الأزرق حاجتك عند كل معدل تحديث، والخط المتقطع سعة واجهتك المختارة. نقطة التقاطع هي أقصى تحديث ممكن.",
 scenH:"سيناريوهات محفوظة وتصدير",scenHint:"احفظ إعدادك الحالي للمقارنة (يبقى على جهازك)، أو صدّر تقريراً حقيقياً JSON/CSV.",
 saveScen:"حفظ السيناريو الحالي",expJson:"تصدير JSON",expCsv:"تصدير CSV",copyRep:"نسخ التقرير",logH:"سجل الأحداث",
-footCredit:"صُنع بواسطة المبرمج مرتضى / Programmer Mortada — حسابك محلي على جهازك؛ أسئلة صابونة العامة فقط تُرسل لخادم صابونة.",contact:"تواصل",
+footCredit:"صُنع بواسطة المطور مرتضى / Developer Mortada — حسابك محلي على جهازك؛ أسئلة صابونة العامة فقط تُرسل لخادم صابونة.",contact:"تواصل",
 fits:"يشيله",tight:"على الحافة",noFit:"لا يشيله",headroom:"هامش",maxHz:"أقصى Hz بهذه الدقة",usable:"قابل للاستخدام",line:"معدل الخط",enc:"الترميز",status:"الحكم",
 vOk:(n,u,h)=>`✅ ${n} يشيل إعدادك بهامش ${h} Gbps (استغلال ${u}%).`,vWarn:(n,u)=>`⚠️ ${n} يشيل إعدادك لكن على الحافة (استغلال ${u}%) — أي توقيت إطفاء أكبر من التقدير قد يكسره. فعّل DSC أو اخفض عمق الألوان للأمان.`,vBad:(n,u,alt)=>`❌ ${n} لا يشيل إعدادك (يحتاج ${u}% من سعته). ${alt}`,
 vAlt:n=>`أصغر واجهة سعةً تشيله: ${n}.`,vAltNone:"لا واجهة في القائمة تشيله حتى مع DSC — اخفض التحديث أو الدقة أو عمق الألوان.",vAltNoneNoDsc:"لا واجهة في القائمة تشيله بدون DSC — فعّل DSC (على واجهة تدعمه) أو اخفض التحديث/عمق الألوان.",ifaceCol:"الواجهة",noDsc:"DSC غير مدعوم هنا",no420:"4:2:0 غير مدعوم هنا",copyFail:"تعذّر النسخ التلقائي — انسخ التقرير يدوياً من السجل بالأسفل",edgeNote:" (على الحافة)",
@@ -250,7 +250,7 @@ scenCols:["السيناريو","الدقة","Hz","المطلوب Gbps","الوا
 del:"حذف",saved:"حُفظ السيناريو",deleted:"حُذف السيناريو",exported:"صُدّر الملف",copied:"نُسخ التقرير إلى الحافظة",changed:"تغيّر الإعداد",
 sabName:"صابونة AI",send:"إرسال",askPh:"اسأل صابونة عن المشروع أو نتيجتك…",
 chips:["ما هذا المشروع؟","هل كابلي يكفي؟","ما هو DSC؟","ما الفرق بين 4:4:4 و4:2:0؟","كيف أستخدم المشروع؟"]},
-en:{title:"Display Bandwidth & Cable Lab",subtitle:"Can your cable really carry your resolution and refresh rate? Full real calculation in your browser.",credit:"Programmer Mortada / المبرمج مرتضى",
+en:{title:"Display Bandwidth & Cable Lab",subtitle:"Can your cable really carry your resolution and refresh rate? Full real calculation in your browser.",credit:"Developer Mortada / المطور مرتضى",
 dashH:"Live dashboard",dashHint:"Every indicator is computed instantly from your real settings below — change anything and the dashboard and charts update at once.",
 kRate:"Required bandwidth",kClock:"Pixel clock",kPix:"Pixels per second",kBpp:"Effective bits per pixel",kUtil:"Selected interface load",kMaxHz:"Max refresh on your interface",kFrame:"Uncompressed frame size",kTime:"Frame time",
 ctrlH:"Display settings",ctrlHint:"Pick a preset or enter your monitor's real numbers from its spec sheet.",
@@ -261,7 +261,7 @@ ifaceH:"All interfaces head-to-head",ifaceHint:"Usable capacity after real line-
 chartH:"Sensitivity: refresh vs bandwidth",chartHint:"The blue line is your need at each refresh rate; the dashed line is your selected interface's capacity. Where they cross is your maximum refresh.",
 scenH:"Saved scenarios & export",scenHint:"Save the current setup for comparison (stays on your device), or export a real JSON/CSV report.",
 saveScen:"Save current scenario",expJson:"Export JSON",expCsv:"Export CSV",copyRep:"Copy report",logH:"Event log",
-footCredit:"Built by Programmer Mortada / المبرمج مرتضى — calculation is local on your device; only general Sabouna questions go to the Sabouna server.",contact:"Contact",
+footCredit:"Built by Developer Mortada / المطور مرتضى — calculation is local on your device; only general Sabouna questions go to the Sabouna server.",contact:"Contact",
 fits:"Fits",tight:"On the edge",noFit:"Doesn't fit",headroom:"headroom",maxHz:"Max Hz at this res",usable:"Usable",line:"Line rate",enc:"Encoding",status:"Verdict",
 vOk:(n,u,h)=>`✅ ${n} carries your setup with ${h} Gbps headroom (${u}% load).`,vWarn:(n,u)=>`⚠️ ${n} carries your setup but on the edge (${u}% load) — a larger real blanking than estimated could break it. Enable DSC or lower color depth for safety.`,vBad:(n,u,alt)=>`❌ ${n} cannot carry your setup (needs ${u}% of its capacity). ${alt}`,
 vAlt:n=>`Smallest-capacity interface that fits: ${n}.`,vAltNone:"No listed interface fits even with DSC — lower refresh, resolution or color depth.",vAltNoneNoDsc:"No listed interface fits without DSC — enable DSC (on an interface that supports it) or lower refresh/color depth.",ifaceCol:"Interface",noDsc:"DSC not supported here",no420:"4:2:0 not supported here",copyFail:"Automatic copy failed — copy the report manually from the log below",edgeNote:" (on the edge)",
@@ -389,13 +389,13 @@ function renderScenarios(){
     :`<tr><td colspan="7" style="color:var(--mut)">—</td></tr>`);
   $$("[data-del]").forEach(b=>b.onclick=()=>{scenarios.splice(+b.dataset.del,1);saveScen();log(T[lang].deleted);renderScenarios()});
 }
-function reportObj(){const s=curS,c=cur;return{project:"Display Bandwidth & Cable Lab",by:"Programmer Mortada / المبرمج مرتضى",settings:s,result:{requiredGbps:+c.rateGbps.toFixed(3),pixelClockMHz:+c.pixelClockMHz.toFixed(2),effectiveBpp:+c.bpp.toFixed(2),selectedUtilPct:+c.sel.util.toFixed(1),selectedMaxHz:c.sel.maxHz,verdict:c.sel.status},interfaces:c.perIface.map(i=>({name:i.name,lineGbps:i.line,encoding:i.enc,usableGbps:i.usable,utilPct:+i.util.toFixed(1),headroomGbps:+i.headroom.toFixed(2),maxHz:i.maxHz,status:i.status}))}}
+function reportObj(){const s=curS,c=cur;return{project:"Display Bandwidth & Cable Lab",by:"Developer Mortada / المطور مرتضى",settings:s,result:{requiredGbps:+c.rateGbps.toFixed(3),pixelClockMHz:+c.pixelClockMHz.toFixed(2),effectiveBpp:+c.bpp.toFixed(2),selectedUtilPct:+c.sel.util.toFixed(1),selectedMaxHz:c.sel.maxHz,verdict:c.sel.status},interfaces:c.perIface.map(i=>({name:i.name,lineGbps:i.line,encoding:i.enc,usableGbps:i.usable,utilPct:+i.util.toFixed(1),headroomGbps:+i.headroom.toFixed(2),maxHz:i.maxHz,status:i.status}))}}
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);log(T[lang].exported+": "+name)}
 $("#saveBtn").onclick=()=>{const s=curS,c=cur;scenarios.push({name:`${s.w}×${s.h}@${s.hz}`,w:s.w,h:s.h,hz:s.hz,rate:c.rateGbps,iface:s.iface.name,status:c.sel.status});saveScen();log(T[lang].saved);renderScenarios()};
 $("#expJson").onclick=()=>download("display-bandwidth-report.json",JSON.stringify(reportObj(),null,2),"application/json");
-$("#expCsv").onclick=()=>{const r=reportObj();const rows=[["# Display Bandwidth & Cable Lab — Programmer Mortada"],["# settings",`${curS.w}x${curS.h} @ ${curS.hz}Hz, ${curS.depth}-bit, chroma x${curS.chroma}, blanking x${curS.blank}, DSC ${curS.dsc}:1, selected ${curS.iface.name}, required ${cur.rateGbps.toFixed(2)} Gbps`],["interface","line_gbps","encoding","usable_gbps","util_pct","headroom_gbps","max_hz","status"],...r.interfaces.map(i=>[i.name,i.lineGbps,i.encoding,i.usableGbps,i.utilPct,i.headroomGbps,i.maxHz,i.status])];
+$("#expCsv").onclick=()=>{const r=reportObj();const rows=[["# Display Bandwidth & Cable Lab — Developer Mortada"],["# settings",`${curS.w}x${curS.h} @ ${curS.hz}Hz, ${curS.depth}-bit, chroma x${curS.chroma}, blanking x${curS.blank}, DSC ${curS.dsc}:1, selected ${curS.iface.name}, required ${cur.rateGbps.toFixed(2)} Gbps`],["interface","line_gbps","encoding","usable_gbps","util_pct","headroom_gbps","max_hz","status"],...r.interfaces.map(i=>[i.name,i.lineGbps,i.encoding,i.usableGbps,i.utilPct,i.headroomGbps,i.maxHz,i.status])];
  download("display-bandwidth-report.csv",rows.map(x=>x.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n"),"text/csv")};
-$("#copyBtn").onclick=async()=>{const s=curS,c=cur;const txt=`${s.w}×${s.h} @ ${s.hz}Hz, ${s.depth}-bit, chroma×${s.chroma}, blanking×${s.blank}${s.dsc>1?", DSC "+s.dsc+":1":""} → ${c.rateGbps.toFixed(2)} Gbps | ${s.iface.name} (${s.iface.usable} Gbps usable) = ${c.sel.util.toFixed(1)}% — ${c.sel.status==="ok"?T[lang].fits:c.sel.status==="warn"?T[lang].tight:T[lang].noFit} | Programmer Mortada`;
+$("#copyBtn").onclick=async()=>{const s=curS,c=cur;const txt=`${s.w}×${s.h} @ ${s.hz}Hz, ${s.depth}-bit, chroma×${s.chroma}, blanking×${s.blank}${s.dsc>1?", DSC "+s.dsc+":1":""} → ${c.rateGbps.toFixed(2)} Gbps | ${s.iface.name} (${s.iface.usable} Gbps usable) = ${c.sel.util.toFixed(1)}% — ${c.sel.status==="ok"?T[lang].fits:c.sel.status==="warn"?T[lang].tight:T[lang].noFit} | Developer Mortada`;
  try{await navigator.clipboard.writeText(txt);log(T[lang].copied)}catch(e){log(T[lang].copyFail);log(txt)}};
 
 /* i18n */
@@ -450,9 +450,9 @@ function localAnswer(q){
   if(/لوحة|مؤشر|dashboard|metric|blanking|إطفاء/.test(s))
     return ar?"لوحة التحكم: المطلوب Gbps هو حاجتك الحقيقية، تردد البكسل سرعة إرسال البكسلات، الاستغلال نسبة حاجتك من سعة واجهتك، وأقصى Hz هو سقف واجهتك بهذه الدقة. فترات الإطفاء (Blanking) زمن إضافي بين الأسطر والإطارات يرفع الحاجة فوق البكسلات النشطة وحدها."
              :"Dashboard: required Gbps is your real need, pixel clock is how fast pixels are sent, load is your need as a share of interface capacity, and max Hz is your interface ceiling at this resolution. Blanking is extra time between lines/frames that raises need above active pixels alone.";
-  if(/ما هذا المشروع|ما هذا|what is this|who made|من صنع|من صانع|المبرمج مرتضى|programmer mortada|من أنت|who are you/.test(s))
-    return ar?"أنا صابونة AI 🔴 مساعد هذا المشروع الذي صنعه المبرمج مرتضى. المشروع يحسب عرض نطاق الشاشة الحقيقي: هل يشيل كابل HDMI أو DisplayPort دقتك ومعدل تحديثك وعمق ألوانك، مع سعة كل واجهة بعد ترميز الخط — مثل أدوات Blur Busters الأمريكية، بالعربي."
-             :"I am Sabouna AI 🔴, assistant of this project built by Programmer Mortada. It calculates real display bandwidth: whether an HDMI or DisplayPort cable can carry your resolution, refresh rate and color depth, using each interface's usable capacity after line encoding — like the US Blur Busters tools, in Arabic and English.";
+  if(/ما هذا المشروع|ما هذا|what is this|who made|من صنع|من صانع|المطور مرتضى|programmer mortada|من أنت|who are you/.test(s))
+    return ar?"أنا صابونة AI 🔴 مساعد هذا المشروع الذي صنعه المطور مرتضى. المشروع يحسب عرض نطاق الشاشة الحقيقي: هل يشيل كابل HDMI أو DisplayPort دقتك ومعدل تحديثك وعمق ألوانك، مع سعة كل واجهة بعد ترميز الخط — مثل أدوات Blur Busters الأمريكية، بالعربي."
+             :"I am Sabouna AI 🔴, assistant of this project built by Developer Mortada. It calculates real display bandwidth: whether an HDMI or DisplayPort cable can carry your resolution, refresh rate and color depth, using each interface's usable capacity after line encoding — like the US Blur Busters tools, in Arabic and English.";
   return null;
 }
 async function askSabouna(q){

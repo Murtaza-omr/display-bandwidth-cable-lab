@@ -1,6 +1,6 @@
 # مختبر عرض النطاق للشاشات والكابلات | Display Bandwidth & Cable Lab
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
 
 ## العربية
 
@@ -42,4 +42,4 @@ Can your HDMI or DisplayPort cable really carry your resolution and refresh rate
 - Instagram: [@hd34](https://instagram.com/hd34)
 - Phone: [+17633422732](tel:+17633422732) · [+447576061496](tel:+447576061496)
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
